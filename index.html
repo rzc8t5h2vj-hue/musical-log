@@ -1683,7 +1683,7 @@ main{padding:16px 16px 8px;flex:1}
       + '<button type="button" class="btn danger" data-act="del-ask" data-id="' + esc(s.id) + '">삭제</button>'
       + '</div>';
 
-    openSheet(sheetTitle(s.title, [STATUS_LABEL[s.status]].concat(s.venue ? [s.venue] : []).join(' · ')), html + actions);
+    openSheet(sheetTitle(s.title, [b.text].concat(s.venue ? [s.venue] : []).join(' · ')), html + actions);
   }
 
   function linkExpense(id){
