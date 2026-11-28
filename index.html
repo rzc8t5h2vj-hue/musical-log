@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F6FA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="뮤지컬 회비">
+<title>뮤지컬 회비 노트</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF;
+  --navy:#1E293B; --navy-soft:#334155;
+  --blue:#2563EB; --blue-soft:#E8EFFE; --blue-line:#C7DBFB;
+  --red:#DC2626; --red-soft:#FEE2E2;
+  --green:#059669; --green-soft:#D1FAE5;
+  --ink:#1E293B; --muted:#64748B; --faint:#94A3B8; --line:#E5EAF2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;border:0}
+button:focus{outline:none}
+button:focus-visible{outline:2px solid #BFD4F8;outline-offset:2px}
+input,select,textarea{font-family:inherit}
+h1,h2,h3,p{margin:0}
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;background:var(--surface);
+  padding:15px 18px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{font-size:9.5px;letter-spacing:.16em;color:var(--blue);font-weight:600}
+.topbar h1{font-size:20px;font-weight:800;letter-spacing:-.025em;margin-top:3px;white-space:nowrap}
+.sync-badge{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;margin-top:5px;
+  background:#F5F9FF;border:1px solid #DBEAFE;color:var(--blue);
+  font-size:10.5px;font-weight:600;padding:6px 10px;border-radius:999px;max-width:158px;
+}
+.sync-badge span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--blue);flex:0 0 auto}
+.sync-badge.busy{color:#B45309;background:#FFFBEB;border-color:#FDE68A}
+.sync-badge.busy .dot{background:#F59E0B}
+.sync-badge.err{color:var(--red);background:#FEF2F2;border-color:#FECACA}
+.sync-badge.err .dot{background:var(--red)}
+
+main{padding:16px 16px 8px;flex:1}
+
+/* ---------- fee card ---------- */
+.fee-card{
+  background:var(--navy);border-radius:20px;padding:18px 18px 16px;color:#fff;
+  box-shadow:0 14px 26px -20px rgba(30,41,59,.95);
+}
+.fee-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fee-label{font-size:11.5px;color:#94A3B8;font-weight:500;margin-bottom:5px}
+.fee-pill{background:var(--blue);color:#fff;font-size:11px;font-weight:600;padding:7px 11px;border-radius:999px;white-space:nowrap;border:0}
+.fee-amount{font-size:31px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.fee-sub{font-size:11px;color:#CBD5E1;margin:11px 0 7px}
+.bar{height:7px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:#60A5FA;transition:width .45s ease}
+.fee-members{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mchip{
+  border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.07);
+  color:#E2E8F0;font-size:10.5px;padding:6px 9px;border-radius:9px;font-weight:500;
+}
+.mchip b{font-weight:700}
+.mchip.paid{background:rgba(16,185,129,.17);border-color:rgba(16,185,129,.34);color:#A7F3D0}
+.mchip:active{transform:scale(.98)}
+
+/* ---------- segmented ---------- */
+.seg{display:flex;background:#E9EEF6;border-radius:12px;padding:3px;gap:2px;margin:14px 0 12px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 4px;border-radius:9px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(30,41,59,.12)}
+.seg button i{font-style:normal;font-weight:600;color:var(--faint)}
+.seg button.on i{color:var(--blue)}
+
+/* ---------- show cards ---------- */
+.show-card{
+  background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 15px 15px;margin-bottom:10px;
+  box-shadow:0 1px 2px rgba(30,41,59,.03);
+}
+.show-card:active{background:#FCFDFF}
+.sc-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+.badge{font-size:10.5px;font-weight:700;padding:5px 9px;border-radius:8px;color:#fff;letter-spacing:-.01em;white-space:nowrap}
+.badge.red{background:var(--red)}
+.badge.blue{background:var(--blue)}
+.badge.green{background:var(--green)}
+.badge.gray{background:#94A3B8}
+.when{font-size:11.5px;font-weight:600;letter-spacing:-.01em}
+.when.red{color:var(--red)}
+.when.blue{color:var(--blue)}
+.when.green{color:var(--green)}
+.when.gray{color:var(--faint)}
+.sc-title{font-size:16px;font-weight:700;letter-spacing:-.02em;margin:1px 0 5px}
+.sc-meta{font-size:11.5px;color:var(--muted);line-height:1.6}
+.sc-meta .ok{color:var(--green);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.chip{font-size:10.5px;padding:5px 8px;border-radius:8px;background:#F1F5F9;color:#52627A}
+.chip.blue{background:var(--blue-soft);color:#1D4ED8;font-weight:600}
+.chip.green{background:var(--green-soft);color:#047857;font-weight:600}
+
+/* ---------- buttons ---------- */
+.btn{
+  border:0;border-radius:13px;padding:13px 14px;font-size:13.5px;font-weight:700;letter-spacing:-.01em;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;
+}
+.btn.primary{background:var(--blue);color:#fff;box-shadow:0 8px 18px -12px rgba(37,99,235,.9)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn.danger{background:#FEF2F2;border:1px solid #FECACA;color:var(--red)}
+.btn.soft{background:var(--blue-soft);color:#1D4ED8}
+.btn.sm{padding:9px 12px;font-size:12px;border-radius:10px;width:auto}
+.btn:active{transform:scale(.99)}
+.action-row{display:flex;gap:8px;margin-top:14px}
+.action-row .btn{font-size:12.5px;padding:13px 8px}
+
+/* ---------- empty ---------- */
+.empty{
+  border:1px dashed #D3DDEB;border-radius:18px;background:rgba(255,255,255,.6);
+  padding:26px 18px;text-align:center;color:var(--muted);
+}
+.empty .em{font-size:24px;display:block;margin-bottom:8px}
+.empty b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:5px}
+.empty p{font-size:11.5px;line-height:1.6}
+
+/* ---------- ledger ---------- */
+.balance-card{background:var(--navy);border-radius:20px;padding:17px 18px;color:#fff;box-shadow:0 14px 26px -20px rgba(30,41,59,.95)}
+.balance-card .bl{font-size:11.5px;color:#94A3B8;margin-bottom:4px}
+.balance-card .bamt{font-size:27px;font-weight:800;letter-spacing:-.035em}
+.balance-split{display:flex;gap:8px;margin-top:13px}
+.bsplit{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:9px 10px}
+.bsplit span{display:block;font-size:10px;color:#94A3B8;margin-bottom:2px}
+.bsplit b{font-size:13px;font-weight:700}
+.bsplit.in b{color:#7DD3FC}
+.bsplit.out b{color:#FDA4AF}
+
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 10px}
+.month-nav .ml{font-size:14px;font-weight:700;letter-spacing:-.02em}
+.month-nav .nav-btns{display:flex;align-items:center;gap:4px}
+.nav-btn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:13px;line-height:1;display:grid;place-items:center}
+.nav-btn:active{background:#F1F5F9}
+.today-btn{border:1px solid var(--line);background:#fff;border-radius:9px;font-size:10.5px;font-weight:600;color:var(--muted);padding:7px 8px}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 15px 8px;margin-bottom:10px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.panel-head h2{font-size:13.5px;font-weight:700;letter-spacing:-.02em}
+.panel-head .sub{font-size:11px;color:var(--faint)}
+.gear{border:1px solid var(--line);background:#fff;border-radius:9px;font-size:10.5px;font-weight:600;color:var(--muted);padding:6px 9px}
+
+.due-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #F1F5F9}
+.due-row:first-of-type{border-top:0}
+.due-check{width:23px;height:23px;border-radius:50%;border:1.5px solid #CBD5E1;background:#fff;display:grid;place-items:center;color:#fff;font-size:12px;flex:0 0 auto;font-weight:700}
+.due-check.on{background:var(--green);border-color:var(--green)}
+.due-name{flex:1;font-size:13px;font-weight:600}
+.due-name span{display:block;font-size:10.5px;color:var(--faint);font-weight:500;margin-top:1px}
+.due-amt{font-size:12.5px;font-weight:700;color:var(--ink)}
+.due-amt.off{color:var(--faint);font-weight:500}
+.due-sum{margin-top:10px;padding-top:10px;border-top:1px dashed #E2E8F0;display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);padding-bottom:8px}
+.due-sum b{color:var(--ink);font-weight:700}
+
+.lrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #F1F5F9}
+.lrow:first-of-type{border-top:0}
+.lrow .li{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:11px;font-weight:700;flex:0 0 auto}
+.lrow .li.in{background:var(--blue-soft);color:#1D4ED8}
+.lrow .li.out{background:#FEF2F2;color:var(--red)}
+.lrow .lc{flex:1;min-width:0}
+.lrow .lc b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .lc span{font-size:10.5px;color:var(--faint)}
+.lrow .la{font-size:13px;font-weight:700;white-space:nowrap}
+.lrow .la.in{color:#1D4ED8}
+.lrow .la.out{color:var(--red)}
+.hint-line{font-size:10.5px;color:var(--faint);text-align:center;padding:4px 0 6px;line-height:1.5}
+
+/* ---------- calendar ---------- */
+.cal-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 12px 10px}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:2px}
+.cal-week span{text-align:center;font-size:10.5px;font-weight:600;color:var(--faint);padding:4px 0}
+.cal-week span:first-child{color:#E2798A}
+.cal-week span:last-child{color:#7A9BD6}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-cell{
+  border:0;background:transparent;border-radius:10px;padding:5px 0 4px;min-height:44px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.cal-cell .dn{font-size:12px;font-weight:500;color:var(--ink);width:24px;height:20px;display:grid;place-items:center;border-radius:7px}
+.cal-cell.sun .dn{color:#D9536B}
+.cal-cell.sat .dn{color:#4F7BC5}
+.cal-cell.out .dn{color:#CBD5E1}
+.cal-cell.today .dn{background:var(--navy);color:#fff;font-weight:700}
+.cal-cell.sel{background:#EEF4FE;box-shadow:inset 0 0 0 1px var(--blue-line)}
+.cal-dots{display:flex;gap:2.5px;height:6px;align-items:center}
+.cal-dots i{width:5px;height:5px;border-radius:50%;display:block}
+.cal-dots i.open{background:var(--blue)}
+.cal-dots i.ticketing{background:var(--red)}
+.cal-dots i.show{background:var(--green)}
+.legend{display:flex;gap:12px;justify-content:center;margin-top:10px;padding-top:9px;border-top:1px solid #F1F5F9}
+.legend span{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.legend i{width:6px;height:6px;border-radius:50%;display:block}
+
+.day-panel{margin-top:12px}
+.day-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.day-head b{font-size:13px;font-weight:700;letter-spacing:-.02em}
+.day-head span{font-size:11px;color:var(--faint)}
+.ev-row{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;display:flex;gap:10px;align-items:center;margin-bottom:7px}
+.ev-row .evb{width:7px;height:34px;border-radius:4px;flex:0 0 auto}
+.ev-row .evb.open{background:var(--blue)}
+.ev-row .evb.ticketing{background:var(--red)}
+.ev-row .evb.show{background:var(--green)}
+.ev-row .evc{flex:1;min-width:0}
+.ev-row .evc b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-row .evc span{font-size:10.5px;color:var(--muted)}
+.ev-row .evt{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+
+/* ---------- share ---------- */
+.share-state-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px 16px}
+.share-top{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.sdot{width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.10)}
+.sdot.busy{background:#F59E0B;box-shadow:0 0 0 4px rgba(245,158,11,.12)}
+.sdot.err{background:var(--red);box-shadow:0 0 0 4px rgba(220,38,38,.12)}
+.share-top b{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.share-state-card p{font-size:11.5px;color:var(--muted);line-height:1.65}
+.share-link{margin:13px 0 12px}
+.share-link input{
+  width:100%;border:1px solid var(--line);background:#F7F9FC;border-radius:11px;padding:11px 12px;
+  font-size:12px;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.share-code{margin-top:7px;font-size:10.5px;color:var(--faint);display:flex;align-items:center;gap:6px}
+.share-code b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);font-size:11px;letter-spacing:.02em}
+.share-code .copy-mini{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:10px;padding:5px 8px;color:var(--muted);font-weight:600}
+.share-actions{display:flex;flex-direction:column;gap:7px}
+.info-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-top:10px}
+.info-card h3{font-size:12.5px;font-weight:700;margin-bottom:8px}
+.info-card ul{margin:0;padding-left:15px;color:var(--muted);font-size:11.5px;line-height:1.75}
+.info-card li::marker{color:var(--blue)}
+.mini-grid{display:flex;gap:8px;margin-top:10px}
+.mini-grid .btn{font-size:11.5px;padding:11px 8px}
+.link-line{display:flex;gap:8px}
+
+/* ---------- tabbar ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:40;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);display:flex;
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+}
+.tabbar button{
+  flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-size:10.5px;font-weight:500;color:#9AA7B8;padding:3px 0;letter-spacing:-.01em;
+}
+.tabbar button.on{color:var(--blue);font-weight:700}
+.tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- sheet ---------- */
+.sheet-root{position:fixed;inset:0;z-index:60;display:none}
+.sheet-root.open{display:block}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.45);opacity:0;transition:opacity .2s}
+.sheet-root.in .sheet-backdrop{opacity:1}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;background:#fff;
+  border-radius:22px 22px 0 0;max-height:93vh;display:flex;flex-direction:column;
+  transform:translateY(18px);transition:transform .22s ease;
+}
+.sheet-root.in .sheet{transform:translateY(0)}
+.grab{width:38px;height:4px;border-radius:99px;background:#DCE4EF;margin:9px auto 0;flex:0 0 auto}
+.sheet-head{padding:12px 20px 10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex:0 0 auto}
+.sheet-head h2{font-size:17px;font-weight:800;letter-spacing:-.025em;line-height:1.3}
+.sheet-sub{font-size:11px;color:var(--faint);margin-top:3px}
+.icon-btn{border:0;background:#F1F5F9;color:var(--muted);width:28px;height:28px;border-radius:50%;font-size:13px;display:grid;place-items:center;flex:0 0 auto}
+.sheet-body{padding:2px 20px calc(22px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:-.01em}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;
+  font-size:16px;color:var(--ink);background:#fff;-webkit-appearance:none;appearance:none;
+}
+.field select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2394A3B8' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.field textarea{min-height:66px;resize:vertical;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#93B4F8;box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+.frow{display:flex;gap:8px}
+.frow .field{flex:1;min-width:0}
+.sect{font-size:10.5px;font-weight:700;color:var(--blue);letter-spacing:.06em;margin:16px 0 9px;padding-top:12px;border-top:1px solid #F1F5F9}
+.sect:first-child{margin-top:2px;padding-top:0;border-top:0}
+.states{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.states button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.states button.on{border-color:var(--blue);background:var(--blue-soft);color:#1D4ED8}
+.detail-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid #F4F7FB;font-size:12.5px}
+.detail-row:first-child{border-top:0}
+.detail-row .dk{color:var(--muted);flex:0 0 auto}
+.detail-row .dv{text-align:right;font-weight:600;word-break:break-word}
+.detail-row .dv.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:500}
+.note-box{background:#F7F9FC;border-radius:11px;padding:11px 12px;font-size:12px;color:#475569;line-height:1.6;white-space:pre-wrap;margin-top:4px}
+.sheet-actions{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.sheet-actions .btn{font-size:13px;padding:12px}
+.sheet-actions .row{display:flex;gap:7px}
+.sheet-actions .row .btn{flex:1}
+.confirm-lead{font-size:12.5px;color:var(--muted);line-height:1.65;margin:2px 0 16px}
+.mrow{display:flex;gap:7px;align-items:center;margin-bottom:7px}
+.mrow input{flex:1;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:16px;background:#fff}
+.mrow button{border:1px solid var(--line);background:#fff;border-radius:10px;width:38px;height:40px;color:var(--faint);font-size:13px;flex:0 0 auto}
+.add-member{border:1px dashed #CBD5E1;background:#FBFCFE;border-radius:11px;padding:10px;width:100%;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);z-index:80;
+  background:rgba(30,41,59,.95);color:#fff;font-size:12px;font-weight:500;line-height:1.45;
+  padding:11px 15px;border-radius:12px;max-width:330px;text-align:center;opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s;box-shadow:0 12px 24px -14px rgba(15,23,42,.8);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">STAGE &amp; FUND</div>
+      <h1 id="appTitle">뮤지컬 회비 노트</h1>
+    </div>
+    <button class="sync-badge" id="syncBadge" data-act="tab" data-tab="share" type="button">
+      <span class="dot"></span><span id="syncBadgeText">동기화됨</span>
+    </button>
+  </header>
+  <main id="view"></main>
+  <nav class="tabbar" id="tabbar">
+    <button data-act="tab" data-tab="shows" class="on" type="button">
+      <svg viewBox="0 0 24 24"><path d="M3 9V7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5V9a2.2 2.2 0 0 0 0 6v1.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5V15a2.2 2.2 0 0 0 0-6Z"/><path d="M12 8v8"/></svg>
+      공연 목록
+    </button>
+    <button data-act="tab" data-tab="ledger" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><circle cx="17" cy="14.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+      회비 장부
+    </button>
+    <button data-act="tab" data-tab="calendar" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      캘린더
+    </button>
+    <button data-act="tab" data-tab="share" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="17.5" cy="6" r="2.4"/><circle cx="6.5" cy="12" r="2.4"/><circle cx="17.5" cy="18" r="2.4"/><path d="M8.7 10.8 15.3 7.3M8.7 13.2l6.6 3.5"/></svg>
+      공유
+    </button>
+  </nav>
+</div>
+
+<div class="sheet-root" id="sheetRoot" aria-hidden="true">
+  <div class="sheet-backdrop" data-act="close-sheet"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head" id="sheetHead"></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="restoreFile" accept="application/json,.json" class="sr">
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     서버 · 상수
+     ========================================================= */
+  var SUPABASE_URL = 'https://hzijetdqqmxdyenwdwgc.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_OIlW9WOKhNASHChh-TywFQ_X-Q86NLG';
+  var SHARE_TABLE = 'shared_trips';
+  var SHARE_POLL_MS = 4000;
+  var SHARE_BASE = 'https://rzc8t5h2vj-hue.github.io/musical-log/';
+  var STORE_KEY = 'musical-log:v1';
+  var WD = ['일','월','화','수','목','금','토'];
+  var STATUS_LABEL = {
+    wait: '티켓오픈 대기',
+    ticketing: '티켓팅',
+    booked: '예매 완료',
+    seen: '관람 완료'
+  };
+  var DEFAULT_GROUP = {
+    name: '뮤지컬 회비 노트',
+    monthlyFee: 30000,
+    members: [ { id: 'm1', name: '은주' }, { id: 'm2', name: '친구' } ]
+  };
+
+  /* =========================================================
+     잡다한 도우미
+     ========================================================= */
+  function $(sel, root){ return (root || document).querySelector(sel); }
+  function esc(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+    });
+  }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function nowISO(){ return new Date().toISOString(); }
+  function uid(prefix){
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    var rnd = new Uint8Array(6), out = '', i;
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(rnd);
+    else for (i = 0; i < 6; i++) rnd[i] = Math.floor(Math.random() * 256);
+    for (i = 0; i < 6; i++) out += chars.charAt(rnd[i] % chars.length);
+    return prefix + '_' + out;
+  }
+  function newShareId(){
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    var rnd = new Uint8Array(7), out = '', i;
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(rnd);
+    else for (i = 0; i < 7; i++) rnd[i] = Math.floor(Math.random() * 256);
+    for (i = 0; i < 7; i++) out += chars.charAt(rnd[i] % chars.length);
+    return 'mus_' + out;
+  }
+  function fmt(n){
+    n = Math.round(Number(n) || 0);
+    var neg = n < 0;
+    n = Math.abs(n);
+    return (neg ? '-' : '') + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function won(n){ return fmt(n) + '원'; }
+  function man(n){
+    n = Math.round(Number(n) || 0);
+    if (n === 0) return '0원';
+    if (n % 10000 === 0) return (n / 10000) + '만원';
+    return fmt(n) + '원';
+  }
+  function ymdOf(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function todayYmd(){ return ymdOf(Date.now()); }
+  function monthKey(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  }
+  function monthLabel(mk){
+    var p = String(mk).split('-');
+    return p[0] + '년 ' + Number(p[1]) + '월';
+  }
+  function monthShort(mk){
+    var p = String(mk).split('-');
+    return Number(p[1]) + '월';
+  }
+  function shiftMonth(mk, delta){
+    var p = String(mk).split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  }
+  function dtOf(v){
+    if (!v) return null;
+    if (typeof v === 'number') return v;
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(v));
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+      m[4] ? Number(m[4]) : 0, m[5] ? Number(m[5]) : 0, 0, 0).getTime();
+  }
+  function fmtWhen(ts, suffix){
+    if (!ts) return '';
+    var d = new Date(ts);
+    var s = (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + WD[d.getDay()] + ')';
+    if (!(d.getHours() === 0 && d.getMinutes() === 0)) s += ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    if (suffix) s += ' ' + suffix;
+    return s;
+  }
+  function fmtDay(ts){
+    if (!ts) return '';
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '.' + pad2(d.getDate());
+  }
+  function fmtDayFull(ymd){
+    var t = dtOf(ymd);
+    return t ? fmtWhen(t, '') : '';
+  }
+  function dayDiff(ts){
+    if (!ts) return 0;
+    var a = new Date(ts), b = new Date();
+    var da = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
+    var db = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
+    return Math.round((da - db) / 86400000);
+  }
+  function dday(ts){
+    var n = dayDiff(ts);
+    if (n === 0) return 'D-DAY';
+    return n > 0 ? 'D-' + n : 'D+' + (-n);
+  }
+  function toLocalInput(v){
+    if (!v) return '';
+    var d = new Date(dtOf(v));
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())
+      + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  /* =========================================================
+     상태 · 저장
+     ========================================================= */
+  var S = null;
+  var view = 'shows';
+  var viewFilter = 'ticketing';
+  var ledgerMonth = monthKey(Date.now());
+  var ledgerScope = 'month';
+  var calYear, calMonth, calSel = null;
+
+  function blankState(){
+    return {
+      group: clone(DEFAULT_GROUP),
+      shows: [],
+      ledger: [],
+      updatedAt: nowISO(),
+      shareId: null,
+      shareRev: null,
+      shareBase: null
+    };
+  }
+
+  function normalizeState(raw){
+    var r = (raw && typeof raw === 'object') ? raw : {};
+    var g = (r.group && typeof r.group === 'object') ? r.group : {};
+    var members = [];
+    if (Array.isArray(g.members)) {
+      g.members.forEach(function(m, i){
+        if (!m) return;
+        if (typeof m === 'string') { if (m.trim()) members.push({ id: 'm' + (i + 1), name: m.trim() }); return; }
+        var nm = String(m.name || '').trim();
+        if (nm) members.push({ id: m.id || ('m' + (i + 1)), name: nm });
+      });
+    }
+    if (!members.length) members = clone(DEFAULT_GROUP.members);
+    var fee = Number(g.monthlyFee);
+    if (!isFinite(fee) || fee < 0) fee = DEFAULT_GROUP.monthlyFee;
+
+    var shows = (Array.isArray(r.shows) ? r.shows : []).map(normalizeShow).filter(Boolean);
+    var ledger = (Array.isArray(r.ledger) ? r.ledger : []).map(normalizeEntry).filter(Boolean);
+
+    return {
+      group: {
+        name: String(g.name || DEFAULT_GROUP.name).trim() || DEFAULT_GROUP.name,
+        monthlyFee: Math.round(fee),
+        members: members
+      },
+      shows: shows,
+      ledger: ledger,
+      updatedAt: r.updatedAt || nowISO(),
+      shareId: r.shareId || null,
+      shareRev: r.shareRev || null,
+      shareBase: r.shareBase || null
+    };
+  }
+
+  function normalizeShow(x){
+    if (!x || typeof x !== 'object') return null;
+    var id = x.id || uid('s');
+    var st = ['wait','ticketing','booked','seen'].indexOf(x.status) >= 0 ? x.status : 'wait';
+    return {
+      id: id,
+      title: String(x.title || '').trim(),
+      venue: String(x.venue || '').trim(),
+      vendor: String(x.vendor || '').trim(),
+      presaleAt: x.presaleAt || '',
+      generalAt: x.generalAt || '',
+      ticketingAt: x.ticketingAt || '',
+      showAt: x.showAt || '',
+      castTarget: String(x.castTarget || '').trim(),
+      castConfirmed: String(x.castConfirmed || '').trim(),
+      seat: String(x.seat || '').trim(),
+      qty: Number(x.qty) > 0 ? Math.round(Number(x.qty)) : '',
+      ticketer: String(x.ticketer || '').trim(),
+      priceEstimate: Number(x.priceEstimate) > 0 ? Math.round(Number(x.priceEstimate)) : 0,
+      pricePaid: Number(x.pricePaid) > 0 ? Math.round(Number(x.pricePaid)) : 0,
+      memo: String(x.memo || '').trim(),
+      status: st,
+      expenseId: x.expenseId || null,
+      createdAt: x.createdAt || nowISO(),
+      updatedAt: x.updatedAt || nowISO()
+    };
+  }
+
+  function normalizeEntry(x){
+    if (!x || typeof x !== 'object') return null;
+    var kind = (x.kind === 'out' || x.kind === 'in') ? x.kind : 'due';
+    var date = String(x.date || todayYmd()).slice(0, 10);
+    var month = String(x.month || date.slice(0, 7));
+    return {
+      id: x.id || uid('l'),
+      kind: kind,
+      date: date,
+      month: month,
+      memberId: x.memberId || null,
+      amount: Math.abs(Math.round(Number(x.amount) || 0)),
+      label: String(x.label || '').trim(),
+      showId: x.showId || null,
+      createdAt: x.createdAt || nowISO()
+    };
+  }
+
+  function loadLocal(){
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch(e) {}
+    if (!raw) { S = blankState(); return; }
+    try { S = normalizeState(JSON.parse(raw)); }
+    catch(e){ S = blankState(); }
+  }
+  function saveLocal(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch(e) {}
+  }
+  function touch(){
+    S.updatedAt = nowISO();
+    saveLocal();
+    scheduleSharePush();
+  }
+
+  /* =========================================================
+     계산
+     ========================================================= */
+  function memberById(id){
+    for (var i = 0; i < S.group.members.length; i++) if (S.group.members[i].id === id) return S.group.members[i];
+    return null;
+  }
+  function memberName(id){
+    var m = memberById(id);
+    return m ? m.name : '이름 없음';
+  }
+  function showById(id){
+    for (var i = 0; i < S.shows.length; i++) if (S.shows[i].id === id) return S.shows[i];
+    return null;
+  }
+  function entryById(id){
+    for (var i = 0; i < S.ledger.length; i++) if (S.ledger[i].id === id) return S.ledger[i];
+    return null;
+  }
+  function balance(){
+    var b = 0;
+    S.ledger.forEach(function(e){ b += (e.kind === 'out' ? -e.amount : e.amount); });
+    return b;
+  }
+  function sumEntries(mk, side){
+    var t = 0;
+    S.ledger.forEach(function(e){
+      if (mk && e.month !== mk) return;
+      if (side === 'out') { if (e.kind === 'out') t += e.amount; }
+      else { if (e.kind !== 'out') t += e.amount; }
+    });
+    return t;
+  }
+  function dueEntry(mk, memberId){
+    for (var i = 0; i < S.ledger.length; i++) {
+      var e = S.ledger[i];
+      if (e.kind === 'due' && e.month === mk && e.memberId === memberId) return e;
+    }
+    return null;
+  }
+
+  function bucketOf(s){
+    if (s.status === 'seen') return 'seen';
+    if (s.status === 'booked') {
+      var t = dtOf(s.showAt);
+      if (t && t < Date.now()) return 'seen';
+      return 'upcoming';
+    }
+    return 'ticketing';
+  }
+  function nextTs(s){
+    var b = bucketOf(s);
+    if (b === 'upcoming') return dtOf(s.showAt) || 9e15;
+    if (b === 'seen') return dtOf(s.showAt) || 0;
+    var cands = [dtOf(s.ticketingAt), dtOf(s.generalAt), dtOf(s.presaleAt), dtOf(s.showAt)].filter(function(t){ return !!t; });
+    if (!cands.length) return 9e15;
+    var now = Date.now();
+    var future = cands.filter(function(t){ return t >= now; }).sort(function(a,b){ return a - b; });
+    return future.length ? future[0] : Math.max.apply(null, cands);
+  }
+  function sortShows(list){
+    var order = { ticketing: 0, upcoming: 1, seen: 2 };
+    return list.slice().sort(function(a, b){
+      var oa = order[bucketOf(a)], ob = order[bucketOf(b)];
+      if (oa !== ob) return oa - ob;
+      return nextTs(a) - nextTs(b);
+    });
+  }
+
+  function badgeFor(s){
+    var now = Date.now();
+    var tick = dtOf(s.ticketingAt);
+    var show = dtOf(s.showAt);
+    if (s.status === 'seen') {
+      return { cls: 'gray', text: '관람 완료', when: show ? fmtWhen(show, '공연') : '', wcls: 'gray' };
+    }
+    if (s.status === 'booked') {
+      if (show && show >= now) return { cls: 'green', text: '관람 ' + dday(show), when: fmtWhen(show, '공연'), wcls: 'green' };
+      return { cls: 'gray', text: '관람 완료', when: show ? fmtWhen(show, '공연') : '', wcls: 'gray' };
+    }
+    var opens = [dtOf(s.presaleAt), dtOf(s.generalAt)].filter(function(t){ return t && t > now; }).sort(function(a,b){ return a - b; });
+    if (s.status === 'ticketing') {
+      if (tick) {
+        return { cls: 'red', text: tick >= now ? ('티켓팅 ' + dday(tick)) : '티켓팅 중', when: fmtWhen(tick, '오픈'), wcls: 'red' };
+      }
+      return { cls: 'red', text: '티켓팅', when: opens.length ? fmtWhen(opens[0], '오픈') : '', wcls: 'red' };
+    }
+    if (tick && tick > now && (tick - now) <= 7 * 86400000) {
+      return { cls: 'red', text: '티켓팅 ' + dday(tick), when: fmtWhen(tick, '오픈'), wcls: 'red' };
+    }
+    if (opens.length) return { cls: 'blue', text: '오픈 예정', when: fmtWhen(opens[0], '오픈'), wcls: 'blue' };
+    if (tick && tick > now) return { cls: 'blue', text: '오픈 예정', when: fmtWhen(tick, '오픈'), wcls: 'blue' };
+    if (tick) return { cls: 'red', text: '티켓팅 지남', when: fmtWhen(tick, '오픈'), wcls: 'red' };
+    if (show) return { cls: 'blue', text: '공연 ' + dday(show), when: fmtWhen(show, '공연'), wcls: 'blue' };
+    return { cls: 'blue', text: '일정 미정', when: '', wcls: 'blue' };
+  }
+
+  /* =========================================================
+     렌더
+     ========================================================= */
+  var view$;
+  function render(){
+    view$ = $('#view');
+    if (view === 'shows') view$.innerHTML = renderShows();
+    else if (view === 'ledger') view$.innerHTML = renderLedger();
+    else if (view === 'calendar') view$.innerHTML = renderCalendar();
+    else view$.innerHTML = renderShare();
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-tab') === view);
+    });
+    updateShareUI();
+  }
+
+  function feeCardHTML(){
+    var mk = monthKey(Date.now());
+    var members = S.group.members;
+    var monthIn = sumEntries(mk, 'in');
+    var paidCount = 0;
+    members.forEach(function(m){ if (dueEntry(mk, m.id)) paidCount++; });
+    var pct = members.length ? Math.round(paidCount / members.length * 100) : 0;
+    var chips = members.map(function(m){
+      var e = dueEntry(mk, m.id);
+      return '<button type="button" class="mchip' + (e ? ' paid' : '') + '" data-act="toggle-due" data-member="' + esc(m.id) + '">'
+        + esc(m.name) + ' <b>' + (e ? man(e.amount) + ' (완료)' : man(S.group.monthlyFee) + ' (미납)') + '</b></button>';
+    }).join('');
+    return '<section class="fee-card">'
+      + '<div class="fee-top"><div><div class="fee-label">현재 모인 회비</div></div>'
+      +   '<button type="button" class="fee-pill" data-act="tab" data-tab="ledger">'
+      +     (monthIn > 0 ? '이번 달 +' + man(monthIn) : '이번 달 입금 전') + '</button></div>'
+      + '<div class="fee-amount">' + won(balance()) + '</div>'
+      + '<div class="fee-sub">' + monthShort(mk) + ' 납입 현황 (' + members.length + '명 · 인당 ' + man(S.group.monthlyFee) + ')</div>'
+      + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="fee-members">' + chips + '</div>'
+      + '</section>';
+  }
+
+  function metaHTML(s){
+    var lines = [];
+    var head = [];
+    if (s.vendor) head.push('예매처: ' + esc(s.vendor));
+    if (s.venue) head.push(esc(s.venue));
+    if (head.length) lines.push(head.join(' · '));
+
+    var opens = [];
+    if (s.presaleAt) opens.push('선예매 ' + fmtWhen(dtOf(s.presaleAt)));
+    if (s.generalAt) opens.push('일반 ' + fmtWhen(dtOf(s.generalAt)));
+    if (opens.length) lines.push('티켓오픈 · ' + opens.join(' / '));
+
+    var cs = [];
+    if (s.castTarget) cs.push(esc(s.castTarget));
+    if (s.castConfirmed && s.castConfirmed !== s.castTarget) cs.push('확정 ' + esc(s.castConfirmed));
+    var seat = [];
+    if (s.seat) seat.push(esc(s.seat));
+    if (s.qty) seat.push(s.qty + '매');
+    var tail = cs.concat(seat);
+    if (tail.length) lines.push((cs.length ? '캐스트: ' : '') + tail.join(' / '));
+
+    if (s.expenseId) lines.push('<span class="ok">회비 결제 완료 · -' + won(Number(s.pricePaid) || 0) + '</span>');
+
+    return '<div class="sc-meta">' + lines.map(function(l){ return '<div>' + l + '</div>'; }).join('') + '</div>';
+  }
+
+  function showCardHTML(s){
+    var b = badgeFor(s);
+    var chips = [];
+    if (s.ticketer) chips.push('<span class="chip">티켓팅 담당: ' + esc(s.ticketer) + '</span>');
+    if (s.priceEstimate) chips.push('<span class="chip blue">예상 ' + won(s.priceEstimate) + '</span>');
+    if (s.pricePaid && !s.expenseId) chips.push('<span class="chip green">결제 ' + won(s.pricePaid) + '</span>');
+    return '<article class="show-card" data-act="open-show" data-id="' + esc(s.id) + '">'
+      + '<div class="sc-head"><span class="badge ' + b.cls + '">' + esc(b.text) + '</span>'
+      + (b.when ? '<span class="when ' + b.wcls + '">' + esc(b.when) + '</span>' : '') + '</div>'
+      + '<h2 class="sc-title">' + esc(s.title) + '</h2>'
+      + metaHTML(s)
+      + (chips.length ? '<div class="chips">' + chips.join('') + '</div>' : '')
+      + '</article>';
+  }
+
+  function renderShows(){
+    var all = S.shows;
+    var counts = { ticketing: 0, upcoming: 0, all: all.length };
+    all.forEach(function(s){
+      var b = bucketOf(s);
+      if (b === 'ticketing') counts.ticketing++;
+      if (b === 'upcoming') counts.upcoming++;
+    });
+    var list = all.filter(function(s){
+      if (viewFilter === 'all') return true;
+      return bucketOf(s) === viewFilter;
+    });
+    list = sortShows(list);
+
+    var html = feeCardHTML();
+    html += '<div class="seg">'
+      + '<button type="button" data-act="filter" data-filter="ticketing" class="' + (viewFilter === 'ticketing' ? 'on' : '') + '">티켓팅 <i>(' + counts.ticketing + ')</i></button>'
+      + '<button type="button" data-act="filter" data-filter="upcoming" class="' + (viewFilter === 'upcoming' ? 'on' : '') + '">관람 예정 <i>(' + counts.upcoming + ')</i></button>'
+      + '<button type="button" data-act="filter" data-filter="all" class="' + (viewFilter === 'all' ? 'on' : '') + '">전체 <i>(' + counts.all + ')</i></button>'
+      + '</div>';
+
+    if (!list.length) {
+      html += '<div class="empty"><span class="em">🎭</span><b>'
+        + (viewFilter === 'upcoming' ? '예매한 공연이 아직 없어요' : viewFilter === 'ticketing' ? '티켓팅할 공연이 없어요' : '아직 등록한 공연이 없어요')
+        + '</b><p>' + (viewFilter === 'upcoming' ? '예매를 마치면 상태를 ‘예매 완료’로 바꿔 주세요.<br>관람일과 D-day가 여기에 모입니다.'
+          : '아래 버튼으로 공연과 티켓오픈·티켓팅·관람 일정을<br>먼저 적어 두면 달력에도 함께 표시돼요.') + '</p></div>';
+    } else {
+      html += list.map(showCardHTML).join('');
+    }
+
+    html += '<div class="action-row">'
+      + '<button type="button" class="btn primary" data-act="new-show">+ 공연 / 티켓팅 추가</button>'
+      + '<button type="button" class="btn ghost" data-act="open-entry" data-kind="out">+ 회비 입출금</button>'
+      + '</div>';
+    return html;
+  }
+
+  function renderLedger(){
+    var mk = ledgerMonth;
+    var inSum = sumEntries(mk, 'in');
+    var outSum = sumEntries(mk, 'out');
+    var monthBal = inSum - outSum;
+    var members = S.group.members;
+    var monthIn = sumEntries(mk, 'in');
+    var html = '<section class="balance-card">'
+      + '<div class="bl">현재 모인 회비</div>'
+      + '<div class="bamt">' + won(balance()) + '</div>'
+      + '<div class="balance-split">'
+      +   '<div class="bsplit in"><span>' + monthShort(mk) + ' 입금</span><b>+' + fmt(monthIn) + '</b></div>'
+      +   '<div class="bsplit out"><span>' + monthShort(mk) + ' 지출</span><b>-' + fmt(outSum) + '</b></div>'
+      + '</div></section>';
+
+    html += '<div class="month-nav"><div class="ml">' + monthLabel(mk) + '</div>'
+      + '<div class="nav-btns">'
+      +   '<button type="button" class="today-btn" data-act="this-month">이번 달</button>'
+      +   '<button type="button" class="nav-btn" data-act="shift-ledger-month" data-delta="-1" aria-label="이전 달">‹</button>'
+      +   '<button type="button" class="nav-btn" data-act="shift-ledger-month" data-delta="1" aria-label="다음 달">›</button>'
+      + '</div></div>';
+
+    var dueRows = members.map(function(m){
+      var e = dueEntry(mk, m.id);
+      return '<div class="due-row">'
+        + '<button type="button" class="due-check' + (e ? ' on' : '') + '" data-act="toggle-due" data-member="' + esc(m.id) + '" aria-label="' + esc(m.name) + ' 납입 토글">' + (e ? '✓' : '') + '</button>'
+        + '<div class="due-name">' + esc(m.name) + '<span>' + (e ? fmtDayFull(e.date) + ' 입금' : '아직 납입 전') + '</span></div>'
+        + '<div class="due-amt' + (e ? '' : ' off') + '">' + (e ? won(e.amount) : won(S.group.monthlyFee)) + '</div>'
+        + '</div>';
+    }).join('');
+    var paidCount = members.filter(function(m){ return !!dueEntry(mk, m.id); }).length;
+
+    html += '<section class="panel">'
+      + '<div class="panel-head"><h2>' + monthShort(mk) + ' 회비 납입</h2>'
+      +   '<button type="button" class="gear" data-act="open-settings">모임 설정</button></div>'
+      + dueRows
+      + '<div class="due-sum"><span>' + paidCount + '/' + members.length + '명 납입 · 인당 ' + won(S.group.monthlyFee) + '</span><b>' + won(sumEntries(mk, 'in')) + '</b></div>'
+      + '</section>';
+
+    html += '<div class="action-row" style="margin-top:0">'
+      + '<button type="button" class="btn soft" data-act="open-entry" data-kind="due">+ 입금 기록</button>'
+      + '<button type="button" class="btn ghost" data-act="open-entry" data-kind="out">+ 지출 기록</button>'
+      + '</div>';
+
+    var list = S.ledger.filter(function(e){ return ledgerScope === 'month' ? e.month === mk : true; })
+      .sort(function(a, b){ return (b.date + b.createdAt).localeCompare(a.date + a.createdAt); });
+
+    html += '<div class="seg" style="margin-top:14px">'
+      + '<button type="button" data-act="ledger-scope" data-scope="month" class="' + (ledgerScope === 'month' ? 'on' : '') + '">이번 달 내역</button>'
+      + '<button type="button" data-act="ledger-scope" data-scope="all" class="' + (ledgerScope === 'all' ? 'on' : '') + '">전체 내역</button>'
+      + '</div>';
+
+    html += '<section class="panel">';
+    if (!list.length) {
+      html += '<div class="hint-line" style="padding:14px 0 16px">아직 기록이 없어요.<br>위 버튼으로 입금·지출을 적어 보세요.</div>';
+    } else {
+      html += list.map(function(e){
+        var isOut = e.kind === 'out';
+        var title = e.label || (isOut ? '지출' : e.kind === 'due' ? '회비 납입' : '입금');
+        if (e.kind === 'due') title = '회비 납입 · ' + memberName(e.memberId);
+        var sub = fmtDayFull(e.date) + (e.kind === 'due' ? '' : ' · ' + monthShort(e.month));
+        return '<div class="lrow" data-act="edit-entry" data-id="' + esc(e.id) + '">'
+          + '<div class="li ' + (isOut ? 'out' : 'in') + '">' + (isOut ? '−' : '+') + '</div>'
+          + '<div class="lc"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>'
+          + '<div class="la ' + (isOut ? 'out' : 'in') + '">' + (isOut ? '-' : '+') + fmt(e.amount) + '</div>'
+          + '</div>';
+      }).join('');
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function eventsOn(ymd){
+    var out = [];
+    S.shows.forEach(function(s){
+      if (s.presaleAt && String(s.presaleAt).slice(0, 10) === ymd) out.push({ kind: 'open', label: '선예매 오픈', s: s, ts: dtOf(s.presaleAt) });
+      if (s.generalAt && String(s.generalAt).slice(0, 10) === ymd) out.push({ kind: 'open', label: '일반 오픈', s: s, ts: dtOf(s.generalAt) });
+      if (s.ticketingAt && String(s.ticketingAt).slice(0, 10) === ymd) out.push({ kind: 'ticketing', label: '티켓팅', s: s, ts: dtOf(s.ticketingAt) });
+      if (s.showAt && String(s.showAt).slice(0, 10) === ymd) out.push({ kind: 'show', label: '공연', s: s, ts: dtOf(s.showAt) });
+    });
+    return out.sort(function(a, b){ return a.ts - b.ts; });
+  }
+
+  function fmtTime(ts){
+    var d = new Date(ts);
+    if (d.getHours() === 0 && d.getMinutes() === 0) return '시간 미정';
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function renderCalendar(){
+    var y = calYear, m = calMonth;
+    var first = new Date(y, m - 1, 1);
+    var startDow = first.getDay();
+    var daysIn = new Date(y, m, 0).getDate();
+    var prevDays = new Date(y, m - 1, 0).getDate();
+    var todayStr = todayYmd();
+
+    var cells = [];
+    for (var i = startDow - 1; i >= 0; i--) {
+      cells.push({ d: prevDays - i, out: true, mk: shiftMonth(y + '-' + pad2(m), -1) });
+    }
+    for (var d = 1; d <= daysIn; d++) {
+      cells.push({ d: d, out: false, ymd: y + '-' + pad2(m) + '-' + pad2(d) });
+    }
+    while (cells.length % 7 !== 0) cells.push({ d: cells.length - (startDow + daysIn) + 1, out: true, mk: shiftMonth(y + '-' + pad2(m), 1) });
+
+    var grid = cells.map(function(c, idx){
+      var dow = idx % 7;
+      var cls = ['cal-cell'];
+      if (dow === 0) cls.push('sun');
+      if (dow === 6) cls.push('sat');
+      if (c.out) {
+        cls.push('out');
+        return '<div class="' + cls.join(' ') + '"><span class="dn">' + c.d + '</span><span class="cal-dots"></span></div>';
+      }
+      if (c.ymd === todayStr) cls.push('today');
+      if (calSel === c.ymd) cls.push('sel');
+      var evs = eventsOn(c.ymd);
+      var kinds = [];
+      evs.forEach(function(e){ if (kinds.indexOf(e.kind) < 0) kinds.push(e.kind); });
+      var dots = kinds.map(function(k){ return '<i class="' + k + '"></i>'; }).join('');
+      return '<button type="button" class="' + cls.join(' ') + '" data-act="pick-day" data-date="' + c.ymd + '">'
+        + '<span class="dn">' + c.d + '</span><span class="cal-dots">' + dots + '</span></button>';
+    }).join('');
+
+    var html = '<div class="cal-card">'
+      + '<div class="month-nav" style="margin:0 4px 8px">'
+      +   '<div class="ml">' + y + '년 ' + m + '월</div>'
+      +   '<div class="nav-btns">'
+      +     '<button type="button" class="today-btn" data-act="cal-today">오늘</button>'
+      +     '<button type="button" class="nav-btn" data-act="shift-cal" data-delta="-1" aria-label="이전 달">‹</button>'
+      +     '<button type="button" class="nav-btn" data-act="shift-cal" data-delta="1" aria-label="다음 달">›</button>'
+      +   '</div></div>'
+      + '<div class="cal-week">' + WD.map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div>'
+      + '<div class="cal-grid">' + grid + '</div>'
+      + '<div class="legend"><span><i style="background:var(--blue)"></i>티켓오픈</span>'
+      +   '<span><i style="background:var(--red)"></i>티켓팅</span>'
+      +   '<span><i style="background:var(--green)"></i>공연 관람</span></div>'
+      + '</div>';
+
+    html += '<div class="day-panel">';
+    if (calSel) {
+      var evs = eventsOn(calSel);
+      html += '<div class="day-head"><b>' + fmtDayFull(calSel) + '</b><span>' + (evs.length ? evs.length + '개 일정' : '일정 없음') + '</span></div>';
+      if (!evs.length) {
+        html += '<div class="empty" style="padding:20px 16px"><b>이 날은 일정이 없어요</b><p>공연을 추가할 때 티켓오픈·티켓팅·관람일을 적으면<br>달력에 바로 표시됩니다.</p></div>';
+      } else {
+        html += evs.map(function(e){
+          return '<div class="ev-row" data-act="open-show" data-id="' + esc(e.s.id) + '">'
+            + '<i class="evb ' + e.kind + '"></i>'
+            + '<div class="evc"><b>' + esc(e.s.title) + '</b><span>' + esc((e.kind === 'show' ? '' : '') + (e.label)) + (e.s.venue ? ' · ' + esc(e.s.venue) : '') + '</span></div>'
+            + '<div class="evt">' + fmtTime(e.ts) + '</div>'
+            + '</div>';
+        }).join('');
+      }
+    } else {
+      var upcoming = [];
+      S.shows.forEach(function(s){
+        [['open', s.presaleAt, '선예매 오픈'], ['open', s.generalAt, '일반 오픈'], ['ticketing', s.ticketingAt, '티켓팅'], ['show', s.showAt, '공연']].forEach(function(row){
+          var ts = dtOf(row[1]);
+          if (ts && ts >= Date.now()) upcoming.push({ kind: row[0], label: row[2], s: s, ts: ts });
+        });
+      });
+      upcoming.sort(function(a, b){ return a.ts - b.ts; });
+      upcoming = upcoming.slice(0, 5);
+      html += '<div class="day-head"><b>다가오는 일정</b><span>' + (upcoming.length ? '' : '비어 있어요') + '</span></div>';
+      if (!upcoming.length) {
+        html += '<div class="empty" style="padding:20px 16px"><b>예정된 일정이 없어요</b><p>공연을 추가하면 티켓오픈·티켓팅·관람일이<br>달력과 여기에 함께 나타나요.</p></div>';
+      } else {
+        html += upcoming.map(function(e){
+          return '<div class="ev-row" data-act="open-show" data-id="' + esc(e.s.id) + '">'
+            + '<i class="evb ' + e.kind + '"></i>'
+            + '<div class="evc"><b>' + esc(e.s.title) + '</b><span>' + esc(e.label) + ' · ' + fmtDay(e.ts) + '</span></div>'
+            + '<div class="evt">' + fmtTime(e.ts) + '</div>'
+            + '</div>';
+        }).join('');
+      }
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderShare(){
+    var shared = !!S.shareId;
+    var st = shareState;
+    var html = '<section class="share-state-card">'
+      + '<div class="share-top"><span class="sdot' + (st === 'syncing' ? ' busy' : st === 'error' ? ' err' : '') + '"></span>'
+      +   '<b id="shareStateTitle">' + (shared ? shareLabel() : '이 기기에만 저장됨') + '</b></div>'
+      + '<p id="shareStateDesc">' + (shared
+          ? '친구가 이 노트를 함께 보고 고칠 수 있어요. 바뀐 내용은 몇 초 안에 서로에게 반영됩니다.'
+          : '아직 공유하지 않았어요. 링크를 만들면 친구가 로그인 없이 같은 회비 장부와 공연 일정을 함께 볼 수 있어요.')
+      + '</p>';
+
+    if (!shared) {
+      html += '<div class="share-actions" style="margin-top:13px">'
+        + '<button type="button" class="btn primary" data-act="gen-share">공유 링크 만들기</button>'
+        + '</div>';
+    } else {
+      var url = shareUrl(S.shareId);
+      html += '<div class="share-link">'
+        + '<input id="shareLinkInput" type="text" readonly value="' + esc(url) + '">'
+        + '<div class="share-code">공유 코드 <b>' + esc(S.shareId) + '</b>'
+        +   '<button type="button" class="copy-mini" data-act="copy-share">링크 복사</button></div>'
+        + '</div>'
+        + '<div class="share-actions">'
+        +   '<button type="button" class="btn primary" data-act="copy-share">공유 링크 복사</button>'
+        +   (navigator.share ? '<button type="button" class="btn ghost" data-act="native-share">다른 앱으로 보내기</button>' : '')
+        +   '<button type="button" class="btn danger" data-act="unshare-ask">공유 해제</button>'
+        + '</div>';
+    }
+    html += '</section>';
+
+    html += '<section class="info-card"><h3>공유는 이렇게 동작해요</h3><ul>'
+      + '<li>친구는 링크만 열면 <b>로그인 없이</b> 함께 볼 수 있어요.</li>'
+      + '<li>4초마다 자동으로 맞춰지고, 앱을 다시 열면 바로 반영돼요.</li>'
+      + '<li>둘이 동시에 고쳐도 서로 덮어쓰지 않게 합쳐서 저장해요.</li>'
+      + (shared ? '<li>한쪽에서 공유를 해제하면 상대 화면에는 저장된 사본이 남아요.</li>' : '')
+      + '</ul></section>';
+
+    html += '<section class="info-card" style="margin-top:10px">'
+      + '<h3>모임 설정</h3>'
+      + '<p style="font-size:11.5px;color:var(--muted);line-height:1.7">'
+      + esc(S.group.name) + ' · ' + S.group.members.length + '명 · 1인당 월 ' + won(S.group.monthlyFee) + '</p>'
+      + '<div class="mini-grid">'
+      +   '<button type="button" class="btn ghost" data-act="open-settings">모임 이름 · 회비 바꾸기</button>'
+      + '</div></section>';
+
+    html += '<section class="info-card" style="margin-top:10px"><h3>데이터 백업</h3>'
+      + '<div class="mini-grid" style="margin-top:0">'
+      +   '<button type="button" class="btn ghost" data-act="backup">백업 내려받기</button>'
+      +   '<button type="button" class="btn ghost" data-act="restore-ask">백업 불러오기</button>'
+      + '</div></section>';
+
+    html += '<div class="hint-line" style="margin-top:14px">공유 링크의 내용은 무료 DB(shared_trips)에 저장됩니다.<br>민감한 개인정보는 적지 마세요.</div>';
+    return html;
+  }
+
+  /* =========================================================
+     공유 · 동기화
+     ========================================================= */
+  var shareState = '';
+  var shareLastAt = 0;
+  var shareDirty = false;
+  var sharePending = false;
+  var sharePushTimer = null;
+  var sharePollTimer = null;
+  var shareTickTimer = null;
+  var shareMissing = false;
+
+  function supaReady(){ return !!(SUPABASE_URL && SUPABASE_ANON_KEY); }
+  function supaBase(){ return String(SUPABASE_URL || '').replace(/\/+$/, ''); }
+  function shareUrl(sid){ return SHARE_BASE + '?share=' + encodeURIComponent(sid); }
+  function supaHeaders(extra){
+    var h = {
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Cache-Control': 'no-cache'
+    };
+    return Object.assign(h, extra || {});
+  }
+
+  function setShareState(st){
+    shareState = st;
+    if (st === 'synced') shareLastAt = Date.now();
+    updateShareUI();
+  }
+  function agoText(ms){
+    if (!ms) return '';
+    var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if (s < 20) return '방금 전';
+    if (s < 60) return s + '초 전';
+    var m = Math.round(s / 60);
+    if (m < 60) return m + '분 전';
+    return Math.round(m / 60) + '시간 전';
+  }
+  function shareLabel(){
+    if (!S.shareId) return '이 기기에만 저장됨';
+    if (shareState === 'syncing') return '공유 중 · 동기화 중…';
+    if (shareState === 'error') return '공유 중 · 오프라인';
+    var ago = agoText(shareLastAt || dtOf(S.shareRev) || 0);
+    return '공유 중' + (ago ? ' · ' + ago : '');
+  }
+  function updateShareUI(){
+    var btn = $('#syncBadge');
+    if (btn) {
+      btn.classList.toggle('busy', shareState === 'syncing');
+      btn.classList.toggle('err', shareState === 'error');
+      var t = $('#syncBadgeText');
+      if (t) {
+        t.textContent = S.shareId
+          ? (shareState === 'syncing' ? '공유 중 · 동기화 중…' : shareState === 'error' ? '공유 중 · 오프라인' : '공유 중 · ' + (agoText(shareLastAt || dtOf(S.shareRev) || 0) || '연결됨'))
+          : '동기화됨';
+      }
+    }
+    var title = $('#shareStateTitle'), desc = $('#shareStateDesc');
+    if (title && S.shareId) title.textContent = shareLabel();
+  }
+
+  function shareSnapshot(){
+    return { group: clone(S.group), shows: clone(S.shows), ledger: clone(S.ledger) };
+  }
+  function shareSetBase(){
+    try { S.shareBase = JSON.stringify(shareSnapshot()); } catch(e) { S.shareBase = null; }
+  }
+  function sharePayload(){
+    return {
+      app: 'musical-log',
+      version: 1,
+      group: clone(S.group),
+      shows: clone(S.shows),
+      ledger: clone(S.ledger),
+      updatedAt: S.updatedAt
+    };
+  }
+  function indexById(arr){
+    var m = {};
+    (arr || []).forEach(function(x){ if (x && x.id) m[x.id] = x; });
+    return m;
+  }
+  function mergeList(baseArr, localArr, remoteArr){
+    var b = indexById(baseArr), l = indexById(localArr), r = indexById(remoteArr);
+    var ids = [];
+    (remoteArr || []).forEach(function(x){ if (x && x.id && ids.indexOf(x.id) < 0) ids.push(x.id); });
+    (localArr || []).forEach(function(x){ if (x && x.id && ids.indexOf(x.id) < 0) ids.push(x.id); });
+    var out = [];
+    ids.forEach(function(id){
+      var inB = !!b[id], inL = !!l[id], inR = !!r[id];
+      if (inL && inR) {
+        if (inB && JSON.stringify(l[id]) === JSON.stringify(b[id])) out.push(r[id]);
+        else out.push(l[id]);
+      } else if (inL && !inR) {
+        if (!inB) out.push(l[id]);
+      } else if (!inL && inR) {
+        if (!inB) out.push(r[id]);
+      }
+    });
+    return out;
+  }
+  function shareMerge(base, local, remote){
+    var out = {};
+    var bg = base ? base.group : null;
+    var rg = clone((remote && remote.group) || S.group);
+    var lg = local.group;
+    if (!bg || JSON.stringify(lg.name) !== JSON.stringify(bg.name)) rg.name = lg.name;
+    if (!bg || JSON.stringify(lg.monthlyFee) !== JSON.stringify(bg.monthlyFee)) rg.monthlyFee = lg.monthlyFee;
+    rg.members = mergeList(bg && bg.members, lg.members, (remote && remote.group && remote.group.members) || []);
+    out.group = rg;
+    out.shows = mergeList(base && base.shows, local.shows, (remote && remote.shows) || []);
+    out.ledger = mergeList(base && base.ledger, local.ledger, (remote && remote.ledger) || []);
+    return out;
+  }
+  function applyMergedData(m){
+    var ns = normalizeState({
+      group: m.group || S.group,
+      shows: m.shows || S.shows,
+      ledger: m.ledger || S.ledger,
+      updatedAt: S.updatedAt
+    });
+    ns.shareId = S.shareId;
+    ns.shareRev = S.shareRev;
+    ns.shareBase = S.shareBase;
+    S.group = ns.group;
+    S.shows = ns.shows;
+    S.ledger = ns.ledger;
+  }
+
+  function isEditing(){
+    var root = $('#sheetRoot');
+    return !!(root && root.classList.contains('open'));
+  }
+
+  function scheduleSharePush(){
+    if (!supaReady() || !S.shareId) return;
+    shareDirty = true;
+    if (sharePushTimer) clearTimeout(sharePushTimer);
+    sharePushTimer = setTimeout(function(){
+      sharePushTimer = null;
+      pushShared();
+    }, 500);
+  }
+
+  function pushShared(){
+    if (!supaReady() || !S.shareId) return Promise.resolve(false);
+    var sid = S.shareId;
+    setShareState('syncing');
+    var rowUrl = supaBase() + '/rest/v1/' + SHARE_TABLE + '?id=eq.' + encodeURIComponent(sid) + '&select=data,updated_at';
+    return fetch(rowUrl, { headers: supaHeaders(), cache: 'no-store' })
+      .then(function(res){ return res.ok ? res.json() : []; })
+      .catch(function(){ return []; })
+      .then(function(rows){
+        var row = rows && rows[0];
+        if (row && S.shareBase) {
+          var rev = Date.parse(row.updated_at) || 0;
+          var mine = Date.parse(S.shareRev || '') || 0;
+          if (rev > mine) {
+            try {
+              var merged = shareMerge(JSON.parse(S.shareBase), shareSnapshot(), normalizeState(row.data));
+              applyMergedData(merged);
+              if (!isEditing()) render();
+            } catch(e) {}
+          }
+        }
+        var iso = nowISO();
+        return fetch(supaBase() + '/rest/v1/' + SHARE_TABLE + '?on_conflict=id', {
+          method: 'POST',
+          headers: supaHeaders({ 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+          body: JSON.stringify([{ id: sid, data: sharePayload(), updated_at: iso }]),
+          cache: 'no-store'
+        }).then(function(res){
+          if (!res.ok) throw new Error('status ' + res.status);
+          return res.json().catch(function(){ return null; });
+        }).then(function(saved){
+          var srow = saved && saved[0];
+          S.shareRev = (srow && srow.updated_at) || iso;
+          shareSetBase();
+          shareDirty = false;
+          setShareState('synced');
+          saveLocal();
+          if (sharePending) { sharePending = false; pullShared(); }
+          return true;
+        });
+      }).catch(function(){
+        setShareState('error');
+        return false;
+      });
+  }
+
+  function endShareLocally(msg){
+    var sid = S.shareId;
+    if (sharePushTimer) { clearTimeout(sharePushTimer); sharePushTimer = null; }
+    S.shareId = null;
+    S.shareRev = null;
+    S.shareBase = null;
+    shareDirty = false;
+    sharePending = false;
+    shareState = '';
+    saveLocal();
+    ensurePolling();
+    render();
+    if (msg) toast(msg);
+  }
+
+  function pullShared(){
+    if (!supaReady() || !S.shareId) return Promise.resolve('off');
+    var sid = S.shareId;
+    var url = supaBase() + '/rest/v1/' + SHARE_TABLE + '?id=eq.' + encodeURIComponent(sid) + '&select=data,updated_at';
+    return fetch(url, { headers: supaHeaders(), cache: 'no-store' })
+      .then(function(res){ if (!res.ok) throw new Error('status ' + res.status); return res.json(); })
+      .then(function(rows){
+        if (!S.shareId) return 'no-share';
+        if (!rows || !rows.length) {
+          if (!shareMissing) {
+            shareMissing = true;
+            endShareLocally('공유가 해제되어 이 기기 기록만 남았어요.');
+          }
+          return 'missing';
+        }
+        var row = rows[0];
+        var rev = Date.parse(row.updated_at) || 0;
+        var mine = Date.parse(S.shareRev || '') || 0;
+        if (rev <= mine) { setShareState('synced'); return 'same'; }
+        if (isEditing() || shareDirty) { sharePending = true; return 'deferred'; }
+        var data = normalizeState(row.data);
+        S.group = data.group;
+        S.shows = data.shows;
+        S.ledger = data.ledger;
+        S.updatedAt = data.updatedAt || S.updatedAt;
+        S.shareRev = row.updated_at;
+        shareSetBase();
+        saveLocal();
+        setShareState('synced');
+        if (!isEditing()) render();
+        return 'applied';
+      }).catch(function(){
+        setShareState('error');
+        return 'error';
+      });
+  }
+
+  function shareTick(){
+    if (!S.shareId || !supaReady()) return;
+    if (document.hidden) return;
+    if (shareDirty && !sharePushTimer) pushShared();
+    pullShared();
+  }
+
+  function ensurePolling(){
+    if (!S.shareId || !supaReady()) {
+      if (sharePollTimer) { clearInterval(sharePollTimer); sharePollTimer = null; }
+      if (shareTickTimer) { clearInterval(shareTickTimer); shareTickTimer = null; }
+      updateShareUI();
+      return;
+    }
+    if (!sharePollTimer) sharePollTimer = setInterval(shareTick, SHARE_POLL_MS);
+    if (!shareTickTimer) shareTickTimer = setInterval(updateShareUI, 15000);
+    if (!shareLastAt && S.shareRev) shareLastAt = Date.parse(S.shareRev) || 0;
+    updateShareUI();
+  }
+
+  function shareCodeFromUrl(){
+    try {
+      var c = new URLSearchParams(location.search).get('share') || '';
+      return /^[A-Za-z0-9_-]{4,40}$/.test(c) ? c : '';
+    } catch(e) { return ''; }
+  }
+
+  function isBlankState(st){
+    return !st.shows.length && !st.ledger.length;
+  }
+
+  function joinShared(code){
+    if (!supaReady()) { toast('공유 기능을 지금은 쓸 수 없어요.'); return Promise.resolve(false); }
+    if (S.shareId === code) { ensurePolling(); return pullShared(); }
+    var url = supaBase() + '/rest/v1/' + SHARE_TABLE + '?id=eq.' + encodeURIComponent(code) + '&select=data,updated_at';
+    return fetch(url, { headers: supaHeaders(), cache: 'no-store' })
+      .then(function(res){ if (!res.ok) throw new Error('status ' + res.status); return res.json(); })
+      .then(function(rows){
+        if (!rows || !rows.length) { toast('공유 링크가 만료되었거나 해제되었어요.'); return false; }
+        var row = rows[0];
+        var remote = normalizeState(row.data);
+        var empty = isBlankState(S);
+        var merged = empty ? { group: remote.group, shows: remote.shows, ledger: remote.ledger }
+                           : shareMerge(null, shareSnapshot(), remote);
+        S.group = merged.group || S.group;
+        S.shows = merged.shows || S.shows;
+        S.ledger = merged.ledger || S.ledger;
+        S.shareId = code;
+        S.shareRev = row.updated_at || nowISO();
+        shareMissing = false;
+        shareSetBase();
+        try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {}
+        saveLocal();
+        render();
+        ensurePolling();
+        setShareState('synced');
+        toast(empty ? '공유된 회비 노트를 불러왔어요. 함께 고칠 수 있어요.' : '기기에 있던 기록과 합쳐서 불러왔어요.');
+        return true;
+      }).catch(function(){
+        toast('공유 링크를 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
+        return false;
+      });
+  }
+
+  function copyText(txt){
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(txt).then(function(){ return true; }).catch(function(){ return legacyCopy(txt); });
+    }
+    return Promise.resolve(legacyCopy(txt));
+  }
+  function legacyCopy(txt){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch(e) { return false; }
+  }
+
+  function createShare(){
+    if (!supaReady()) return;
+    if (S.shareId) { openShareSheet(); return; }
+    var sid = newShareId();
+    S.shareId = sid;
+    S.shareRev = null;
+    shareMissing = false;
+    shareDirty = true;
+    S.updatedAt = nowISO();
+    // iOS Safari는 사용자가 누른 순간에만 클립보드에 쓸 수 있어서 업로드 전에 먼저 복사한다
+    copyText(shareUrl(sid));
+    saveLocal();
+    render();
+    toast('공유 링크를 복사했어요. 친구에게 붙여넣어 보내 주세요.');
+    pushShared().then(function(ok){
+      if (!ok) {
+        if (sharePushTimer) { clearTimeout(sharePushTimer); sharePushTimer = null; }
+        S.shareId = null;
+        S.shareRev = null;
+        shareDirty = false;
+        saveLocal();
+        render();
+        toast('공유를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      saveLocal();
+      render();
+      ensurePolling();
+    });
+  }
+
+  function openShareSheet(){
+    openSheet(sheetTitle('공유 링크', '친구에게 보낼 링크를 확인해요'),
+      '<div class="share-link"><input id="shareLinkInput" type="text" readonly value="' + esc(shareUrl(S.shareId)) + '"></div>'
+      + '<div class="sheet-actions">'
+      + '<button type="button" class="btn primary" data-act="copy-share">공유 링크 복사</button>'
+      + (navigator.share ? '<button type="button" class="btn ghost" data-act="native-share">다른 앱으로 보내기</button>' : '')
+      + '<button type="button" class="btn ghost" data-act="close-sheet">닫기</button>'
+      + '</div>');
+  }
+
+  function nativeShare(){
+    if (!S.shareId) return;
+    var url = shareUrl(S.shareId);
+    if (!navigator.share) { copyText(url); toast('공유 링크를 복사했어요.'); return; }
+    navigator.share({
+      title: S.group.name || '뮤지컬 회비 노트',
+      text: (S.group.name || '뮤지컬 회비 노트') + ' 함께 보기',
+      url: url
+    }).catch(function(){});
+  }
+
+  /* =========================================================
+     시트
+     ========================================================= */
+  function openSheet(headHTML, bodyHTML){
+    $('#sheetHead').innerHTML = headHTML;
+    $('#sheetBody').innerHTML = bodyHTML;
+    var root = $('#sheetRoot');
+    root.classList.add('open');
+    root.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    $('#sheetBody').scrollTop = 0;
+    requestAnimationFrame(function(){ root.classList.add('in'); });
+  }
+  function closeSheet(){
+    var root = $('#sheetRoot');
+    if (!root.classList.contains('open')) return;
+    root.classList.remove('in');
+    root.classList.remove('open');
+    root.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    setTimeout(function(){ if (!root.classList.contains('open')) { $('#sheetHead').innerHTML = ''; $('#sheetBody').innerHTML = ''; } }, 220);
+    if (sharePending) {
+      setTimeout(function(){ if (!isEditing()) { sharePending = false; pullShared(); } }, 400);
+    }
+  }
+  function sheetTitle(t, sub){
+    return '<div><h2>' + esc(t) + '</h2>' + (sub ? '<p class="sheet-sub">' + esc(sub) + '</p>' : '') + '</div>'
+      + '<button type="button" class="icon-btn" data-act="close-sheet" aria-label="닫기">✕</button>';
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2600);
+  }
+
+  /* =========================================================
+     공연 추가 · 수정
+     ========================================================= */
+  var formStatus = 'wait';
+  var VENDORS = ['NOL 티켓', '인터파크', '멜론티켓', '예스24', '티켓링크'];
+
+  function vendorOptions(cur){
+    var opts = '<option value=""' + (!cur ? ' selected' : '') + '>예매처 선택</option>';
+    opts += VENDORS.map(function(v){ return '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+    var other = cur && VENDORS.indexOf(cur) < 0;
+    opts += '<option value="__etc"' + (other ? ' selected' : '') + '>기타 (직접 입력)</option>';
+    return opts;
+  }
+  function ticketerOptions(cur){
+    var base = ['같이 도전'].concat(S.group.members.map(function(m){ return m.name; }));
+    if (cur && base.indexOf(cur) < 0) base.push(cur);
+    return '<option value="">선택 안 함</option>' + base.map(function(v){
+      return '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(v) + '</option>';
+    }).join('');
+  }
+
+  function showFormSheet(id){
+    var s = id ? showById(id) : null;
+    var isNew = !s;
+    s = s || { status: 'wait' };
+    formStatus = s.status || 'wait';
+    var curVendor = s.vendor || '';
+    var otherVendor = !!curVendor && VENDORS.indexOf(curVendor) < 0;
+
+    var body = '<form id="showForm" autocomplete="off" onsubmit="return false">'
+      + '<div class="sect">공연 정보</div>'
+      + '<div class="field"><label for="f-title">뮤지컬명 *</label><input id="f-title" type="text" placeholder="예: 스위니토드 10주년" value="' + esc(s.title || '') + '"></div>'
+      + '<div class="field"><label for="f-venue">공연장</label><input id="f-venue" type="text" placeholder="예: 충무아트센터 대극장" value="' + esc(s.venue || '') + '"></div>'
+      + '<div class="field"><label for="f-vendor">예매처</label><select id="f-vendor">' + vendorOptions(curVendor) + '</select></div>'
+      + '<div class="field" id="f-vendor-etc-wrap" style="display:' + (otherVendor ? 'block' : 'none') + '"><label for="f-vendor-etc">예매처 직접 입력</label><input id="f-vendor-etc" type="text" value="' + esc(otherVendor ? curVendor : '') + '"></div>'
+
+      + '<div class="sect">티켓팅 일정</div>'
+      + '<div class="frow">'
+      +   '<div class="field"><label for="f-presale">선예매 오픈</label><input id="f-presale" type="datetime-local" value="' + esc(toLocalInput(s.presaleAt)) + '"></div>'
+      +   '<div class="field"><label for="f-general">일반 오픈</label><input id="f-general" type="datetime-local" value="' + esc(toLocalInput(s.generalAt)) + '"></div>'
+      + '</div>'
+      + '<div class="field"><label for="f-ticketing">티켓팅 하는 날짜 · 시간</label><input id="f-ticketing" type="datetime-local" value="' + esc(toLocalInput(s.ticketingAt)) + '"></div>'
+      + '<div class="field"><label for="f-show">공연 보러 가는 날 · 시간</label><input id="f-show" type="datetime-local" value="' + esc(toLocalInput(s.showAt)) + '"></div>'
+
+      + '<div class="sect">캐스트 · 좌석</div>'
+      + '<div class="field"><label for="f-cast-target">목표 캐스트</label><input id="f-cast-target" type="text" placeholder="예: 조승우 · 전미도" value="' + esc(s.castTarget || '') + '"></div>'
+      + '<div class="field"><label for="f-cast-confirmed">확정 캐스트</label><input id="f-cast-confirmed" type="text" placeholder="예매 후 확정된 배우" value="' + esc(s.castConfirmed || '') + '"></div>'
+      + '<div class="frow">'
+      +   '<div class="field"><label for="f-seat">좌석</label><input id="f-seat" type="text" placeholder="예: VIP" value="' + esc(s.seat || '') + '"></div>'
+      +   '<div class="field"><label for="f-qty">매수</label><input id="f-qty" type="number" inputmode="numeric" min="0" placeholder="2" value="' + esc(s.qty || '') + '"></div>'
+      + '</div>'
+
+      + '<div class="sect">예매 정보</div>'
+      + '<div class="field"><label for="f-ticketer">티켓팅 담당</label><select id="f-ticketer">' + ticketerOptions(s.ticketer) + '</select></div>'
+      + '<div class="frow">'
+      +   '<div class="field"><label for="f-price-estimate">예상 금액(원)</label><input id="f-price-estimate" type="number" inputmode="numeric" min="0" step="1000" placeholder="340000" value="' + esc(s.priceEstimate || '') + '"></div>'
+      +   '<div class="field"><label for="f-price-paid">결제 금액(원)</label><input id="f-price-paid" type="number" inputmode="numeric" min="0" step="1000" placeholder="실제 결제" value="' + esc(s.pricePaid || '') + '"></div>'
+      + '</div>'
+      + '<div class="field"><label for="f-memo">예매 메모</label><textarea id="f-memo" placeholder="예: 3차 오픈 1/19~2/7, 취소표 노리기">' + esc(s.memo || '') + '</textarea></div>'
+      + '<div class="field"><label>상태</label><div class="states" id="f-status">'
+      +   ['wait','ticketing','booked','seen'].map(function(k){
+            return '<button type="button" data-act="form-status" data-status="' + k + '" class="' + (formStatus === k ? 'on' : '') + '">' + STATUS_LABEL[k] + '</button>';
+          }).join('')
+      + '</div></div>'
+      + '<div class="sheet-actions">'
+      +   '<button type="button" class="btn primary" data-act="save-show" data-id="' + esc(s.id || '') + '">' + (isNew ? '공연 추가' : '저장') + '</button>'
+      +   (isNew ? '' : '<button type="button" class="btn danger" data-act="del-ask" data-id="' + esc(s.id) + '">삭제</button>')
+      + '</div></form>';
+
+    openSheet(sheetTitle(isNew ? '공연 / 티켓팅 추가' : '공연 수정', isNew ? '티켓오픈·티켓팅·관람 일정을 적어 두면 달력에 표시돼요' : ''), body);
+
+    var sel = $('#f-vendor');
+    if (sel) sel.addEventListener('change', function(){
+      var wrap = $('#f-vendor-etc-wrap');
+      if (wrap) wrap.style.display = (sel.value === '__etc') ? 'block' : 'none';
+    });
+  }
+
+  function readShowForm(id){
+    var title = ($('#f-title') || {}).value || '';
+    title = title.trim();
+    if (!title) { toast('뮤지컬명을 적어 주세요.'); var el = $('#f-title'); if (el) el.focus(); return null; }
+    var vendor = ($('#f-vendor') || {}).value || '';
+    if (vendor === '__etc') vendor = (($('#f-vendor-etc') || {}).value || '').trim();
+    var qty = Number((($('#f-qty') || {}).value || '').replace(/[^\d]/g, '')) || 0;
+    var est = Number((($('#f-price-estimate') || {}).value || '').replace(/[^\d]/g, '')) || 0;
+    var paid = Number((($('#f-price-paid') || {}).value || '').replace(/[^\d]/g, '')) || 0;
+    return {
+      id: id || uid('s'),
+      title: title,
+      venue: (($('#f-venue') || {}).value || '').trim(),
+      vendor: vendor,
+      presaleAt: (($('#f-presale') || {}).value || ''),
+      generalAt: (($('#f-general') || {}).value || ''),
+      ticketingAt: (($('#f-ticketing') || {}).value || ''),
+      showAt: (($('#f-show') || {}).value || ''),
+      castTarget: (($('#f-cast-target') || {}).value || '').trim(),
+      castConfirmed: (($('#f-cast-confirmed') || {}).value || '').trim(),
+      seat: (($('#f-seat') || {}).value || '').trim(),
+      qty: qty,
+      ticketer: (($('#f-ticketer') || {}).value || ''),
+      priceEstimate: est,
+      pricePaid: paid,
+      memo: (($('#f-memo') || {}).value || '').trim(),
+      status: formStatus,
+      expenseId: null,
+      updatedAt: nowISO()
+    };
+  }
+
+  function saveShow(id){
+    var data = readShowForm(id);
+    if (!data) return;
+    var existing = id ? showById(id) : null;
+    if (existing) {
+      data.expenseId = existing.expenseId || null;
+      data.createdAt = existing.createdAt || nowISO();
+      Object.keys(existing).forEach(function(k){ delete existing[k]; });
+      Object.keys(data).forEach(function(k){ existing[k] = data[k]; });
+    } else {
+      data.createdAt = nowISO();
+      S.shows.push(normalizeShow(data));
+    }
+    closeSheet();
+    touch();
+    render();
+    toast(existing ? '공연 정보를 저장했어요.' : '공연을 추가했어요.');
+  }
+
+  function askDeleteShow(id){
+    var s = showById(id);
+    if (!s) return;
+    openSheet(sheetTitle('공연을 삭제할까요?'),
+      '<p class="confirm-lead">' + esc(s.title) + '을(를) 목록에서 지웁니다. 회비 장부에 기록된 지출은 그대로 남아요.</p>'
+      + '<div class="sheet-actions">'
+      + '<button type="button" class="btn danger" data-act="del-show" data-id="' + esc(id) + '">삭제</button>'
+      + '<button type="button" class="btn ghost" data-act="open-show" data-id="' + esc(id) + '">취소</button>'
+      + '</div>');
+  }
+
+  function deleteShow(id){
+    var s = showById(id);
+    if (!s) return;
+    S.shows = S.shows.filter(function(x){ return x.id !== id; });
+    closeSheet();
+    touch();
+    render();
+    toast('공연을 삭제했어요.');
+  }
+
+  /* =========================================================
+     공연 상세
+     ========================================================= */
+  function showDetail(id){
+    var s = showById(id);
+    if (!s) return;
+    var b = badgeFor(s);
+    function row(k, v){
+      if (!v && v !== 0) return '';
+      return '<div class="detail-row"><span class="dk">' + esc(k) + '</span><span class="dv">' + v + '</span></div>';
+    }
+    var html = '<div class="sc-head" style="margin-bottom:10px"><span class="badge ' + b.cls + '">' + esc(b.text) + '</span>'
+      + (b.when ? '<span class="when ' + b.wcls + '">' + esc(b.when) + '</span>' : '') + '</div>'
+      + row('공연장', esc(s.venue))
+      + row('예매처', esc(s.vendor))
+      + row('선예매 오픈', s.presaleAt ? esc(fmtWhen(dtOf(s.presaleAt))) : '')
+      + row('일반 오픈', s.generalAt ? esc(fmtWhen(dtOf(s.generalAt))) : '')
+      + row('티켓팅', s.ticketingAt ? esc(fmtWhen(dtOf(s.ticketingAt))) : '')
+      + row('공연 관람', s.showAt ? esc(fmtWhen(dtOf(s.showAt))) : '')
+      + row('목표 캐스트', esc(s.castTarget))
+      + row('확정 캐스트', esc(s.castConfirmed))
+      + row('좌석 · 매수', esc([s.seat, s.qty ? s.qty + '매' : ''].filter(Boolean).join(' · ')))
+      + row('티켓팅 담당', esc(s.ticketer))
+      + row('예상 금액', s.priceEstimate ? won(s.priceEstimate) : '')
+      + row('결제 금액', s.pricePaid ? won(s.pricePaid) : '')
+      + (s.expenseId ? row('회비 장부', '<span style="color:var(--green)">지출 기록됨 · ' + won(Number(s.pricePaid) || 0) + '</span>') : '')
+      + (s.memo ? '<div class="detail-row" style="display:block"><div class="dk" style="margin-bottom:5px">예매 메모</div><div class="note-box">' + esc(s.memo) + '</div></div>' : '');
+
+    html += '<div class="sect">상태 바꾸기</div><div class="states">'
+      + ['wait','ticketing','booked','seen'].map(function(k){
+          return '<button type="button" data-act="set-status" data-id="' + esc(s.id) + '" data-status="' + k + '" class="' + (s.status === k ? 'on' : '') + '">' + STATUS_LABEL[k] + '</button>';
+        }).join('')
+      + '</div>';
+
+    var actions = '<div class="sheet-actions">';
+    if (!s.expenseId && (s.pricePaid || s.priceEstimate)) {
+      actions += '<button type="button" class="btn soft" data-act="link-expense" data-id="' + esc(s.id) + '">회비 장부에 지출로 기록 (-' + won(s.pricePaid || s.priceEstimate) + ')</button>';
+    }
+    if (s.expenseId) {
+      actions += '<button type="button" class="btn ghost" data-act="unlink-expense" data-id="' + esc(s.id) + '">회비 지출 기록 취소</button>';
+    }
+    actions += '<div class="row"><button type="button" class="btn ghost" data-act="edit-show" data-id="' + esc(s.id) + '">수정</button>'
+      + '<button type="button" class="btn primary" data-act="close-sheet">닫기</button></div>'
+      + '<button type="button" class="btn danger" data-act="del-ask" data-id="' + esc(s.id) + '">삭제</button>'
+      + '</div>';
+
+    openSheet(sheetTitle(s.title, [STATUS_LABEL[s.status]].concat(s.venue ? [s.venue] : []).join(' · ')), html + actions);
+  }
+
+  function linkExpense(id){
+    var s = showById(id);
+    if (!s) return;
+    var amt = Number(s.pricePaid) || Number(s.priceEstimate) || 0;
+    if (!amt) { toast('결제 금액을 먼저 입력해 주세요.'); return; }
+    if (!s.pricePaid) { s.pricePaid = amt; }
+    var e = {
+      id: uid('l'),
+      kind: 'out',
+      date: todayYmd(),
+      month: monthKey(Date.now()),
+      memberId: null,
+      amount: amt,
+      label: '티켓 · ' + s.title,
+      showId: s.id,
+      createdAt: nowISO()
+    };
+    S.ledger.push(e);
+    s.expenseId = e.id;
+    s.updatedAt = nowISO();
+    touch();
+    closeSheet();
+    render();
+    toast('회비 장부에 -' + won(amt) + ' 지출로 기록했어요.');
+  }
+  function unlinkExpense(id){
+    var s = showById(id);
+    if (!s || !s.expenseId) return;
+    var eid = s.expenseId;
+    S.ledger = S.ledger.filter(function(e){ return e.id !== eid; });
+    s.expenseId = null;
+    s.updatedAt = nowISO();
+    touch();
+    closeSheet();
+    render();
+    toast('회비 지출 기록을 취소했어요.');
+  }
+
+  /* =========================================================
+     입출금 기록
+     ========================================================= */
+  var entryDraftKind = 'due';
+  var editingEntryId = null;
+
+  function entryFormSheet(kind, id){
+    editingEntryId = id || null;
+    var e = id ? entryById(id) : null;
+    entryDraftKind = e ? e.kind : (kind || 'due');
+    var memberOpts = S.group.members.map(function(m){
+      return '<option value="' + esc(m.id) + '"' + (e && e.memberId === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>';
+    }).join('');
+    var showOpts = '<option value="">연결 안 함</option>' + S.shows.map(function(s){
+      return '<option value="' + esc(s.id) + '"' + (e && e.showId === s.id ? ' selected' : '') + '>' + esc(s.title) + '</option>';
+    }).join('');
+
+    var body = '<form id="entryForm" autocomplete="off" onsubmit="return false">'
+      + '<div class="seg" id="entryKindSeg">'
+      +   '<button type="button" data-act="entry-kind" data-kind="due" class="' + (entryDraftKind === 'due' ? 'on' : '') + '">회비 입금</button>'
+      +   '<button type="button" data-act="entry-kind" data-kind="in" class="' + (entryDraftKind === 'in' ? 'on' : '') + '">기타 입금</button>'
+      +   '<button type="button" data-act="entry-kind" data-kind="out" class="' + (entryDraftKind === 'out' ? 'on' : '') + '">지출</button>'
+      + '</div>'
+      + '<div class="field" id="entry-member-wrap"><label for="e-member">누구 입금인가요</label><select id="e-member">' + memberOpts + '</select></div>'
+      + '<div class="field" id="entry-show-wrap"><label for="e-show">공연 연결 (선택)</label><select id="e-show">' + showOpts + '</select></div>'
+      + '<div class="field"><label for="e-label">내용</label><input id="e-label" type="text" placeholder="예: 11월 회비 / 티켓 · 스위니토드 / 간식" value="' + esc(e ? e.label : '') + '"></div>'
+      + '<div class="frow">'
+      +   '<div class="field"><label for="e-amount">금액(원) *</label><input id="e-amount" type="number" inputmode="numeric" min="0" step="1000" value="' + esc(e ? e.amount : (entryDraftKind === 'due' ? S.group.monthlyFee : '')) + '"></div>'
+      +   '<div class="field"><label for="e-date">날짜</label><input id="e-date" type="date" value="' + esc(e ? e.date : todayYmd()) + '"></div>'
+      + '</div>'
+      + '<div class="sheet-actions">'
+      +   '<button type="button" class="btn primary" data-act="save-entry" data-id="' + esc(id || '') + '">' + (e ? '저장' : '기록하기') + '</button>'
+      +   (e ? '<button type="button" class="btn danger" data-act="del-entry" data-id="' + esc(e.id) + '">기록 삭제</button>' : '')
+      + '</div></form>';
+    openSheet(sheetTitle(e ? '기록 수정' : '회비 입출금 기록', '회비는 위 카드와 장부에 바로 반영돼요'), body);
+    syncEntryForm();
+  }
+
+  function syncEntryForm(){
+    var mw = $('#entry-member-wrap'), sw = $('#entry-show-wrap');
+    if (mw) mw.style.display = (entryDraftKind === 'out') ? 'none' : 'block';
+    if (sw) sw.style.display = (entryDraftKind === 'out') ? 'block' : 'none';
+    var lbl = $('#e-label');
+    if (lbl && !lbl.value) {
+      lbl.placeholder = entryDraftKind === 'out' ? '예: 티켓 · 스위니토드 / 간식' : '예: 11월 회비';
+    }
+    var seg = $('#entryKindSeg');
+    if (seg) Array.prototype.forEach.call(seg.querySelectorAll('button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-kind') === entryDraftKind);
+    });
+  }
+
+  function saveEntry(id){
+    var amtRaw = (($('#e-amount') || {}).value || '').replace(/[^\d]/g, '');
+    var amt = Number(amtRaw) || 0;
+    if (!amt) { toast('금액을 적어 주세요.'); var a = $('#e-amount'); if (a) a.focus(); return; }
+    var date = (($('#e-date') || {}).value || todayYmd());
+    var label = (($('#e-label') || {}).value || '').trim();
+    var memberId = entryDraftKind === 'out' ? null : (($('#e-member') || {}).value || null);
+    var showId = entryDraftKind === 'out' ? (($('#e-show') || {}).value || null) : null;
+    if (!label) {
+      if (entryDraftKind === 'due') label = monthShort(date.slice(0, 7)) + ' 회비';
+      else if (entryDraftKind === 'out') label = '지출';
+      else label = '입금';
+    }
+    var data = {
+      id: editingEntryId || uid('l'),
+      kind: entryDraftKind,
+      date: date,
+      month: String(date).slice(0, 7),
+      memberId: memberId,
+      amount: amt,
+      label: label,
+      showId: showId,
+      createdAt: nowISO()
+    };
+    // 한 사람이 같은 달에 회비를 두 번 기록하지 않도록 기존 납입 기록과 합친다
+    if (entryDraftKind === 'due' && memberId) {
+      var dup = dueEntry(data.month, memberId);
+      if (dup && dup.id !== data.id) {
+        dup.amount += amt;
+        dup.date = date;
+        if (editingEntryId) S.ledger = S.ledger.filter(function(x){ return x.id !== editingEntryId; });
+        closeSheet(); touch(); render();
+        toast('같은 달 납입 기록에 더했어요. (' + memberName(memberId) + ' ' + won(dup.amount) + ')');
+        return;
+      }
+    }
+    if (editingEntryId) {
+      var cur = entryById(editingEntryId);
+      if (cur) { Object.keys(cur).forEach(function(k){ delete cur[k]; }); Object.keys(data).forEach(function(k){ cur[k] = data[k]; }); }
+    } else {
+      S.ledger.push(data);
+    }
+    closeSheet();
+    touch();
+    render();
+    toast('기록했어요.');
+  }
+
+  function deleteEntry(id){
+    S.ledger = S.ledger.filter(function(e){ return e.id !== id; });
+    S.shows.forEach(function(s){ if (s.expenseId === id) s.expenseId = null; });
+    closeSheet();
+    touch();
+    render();
+    toast('기록을 지웠어요.');
+  }
+
+  function toggleDue(memberId){
+    var mk = monthKey(Date.now());
+    var e = dueEntry(mk, memberId);
+    if (e) {
+      S.ledger = S.ledger.filter(function(x){ return x.id !== e.id; });
+      toast(memberName(memberId) + ' ' + monthShort(mk) + ' 납입을 지웠어요.');
+    } else {
+      S.ledger.push({
+        id: uid('l'),
+        kind: 'due',
+        date: todayYmd(),
+        month: mk,
+        memberId: memberId,
+        amount: S.group.monthlyFee,
+        label: monthShort(mk) + ' 회비',
+        showId: null,
+        createdAt: nowISO()
+      });
+      toast(memberName(memberId) + ' ' + won(S.group.monthlyFee) + ' 납입을 기록했어요.');
+    }
+    touch();
+    render();
+  }
+
+  /* =========================================================
+     모임 설정
+     ========================================================= */
+  function settingsSheet(){
+    var rows = S.group.members.map(function(m){
+      return '<div class="mrow" data-member="' + esc(m.id) + '"><input type="text" class="m-name" value="' + esc(m.name) + '" placeholder="이름"><button type="button" data-act="del-member" aria-label="삭제">✕</button></div>';
+    }).join('');
+    var body = '<form id="settingsForm" autocomplete="off" onsubmit="return false">'
+      + '<div class="field"><label for="s-name">모임 이름</label><input id="s-name" type="text" value="' + esc(S.group.name) + '"></div>'
+      + '<div class="field"><label for="s-fee">1인당 월 회비(원)</label><input id="s-fee" type="number" inputmode="numeric" min="0" step="1000" value="' + esc(S.group.monthlyFee) + '"></div>'
+      + '<div class="sect">함께하는 사람</div>'
+      + '<div id="memberRows">' + rows + '</div>'
+      + '<button type="button" class="add-member" data-act="add-member">+ 사람 추가</button>'
+      + '<div class="hint-line" style="text-align:left;margin-top:10px">이름을 바꿔도 지난 납입 기록은 그대로 남아요.</div>'
+      + '<div class="sheet-actions"><button type="button" class="btn primary" data-act="save-settings">저장</button></div>'
+      + '</form>';
+    openSheet(sheetTitle('모임 설정', '인원과 월 회비를 바꾸면 납입 현황에 바로 반영돼요'), body);
+  }
+
+  function saveSettings(){
+    var name = (($('#s-name') || {}).value || '').trim() || DEFAULT_GROUP.name;
+    var fee = Math.round(Number((($('#s-fee') || {}).value || '').replace(/[^\d]/g, '')) || 0);
+    var members = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#memberRows .mrow'), function(row){
+      var input = row.querySelector('.m-name');
+      var nm = ((input && input.value) || '').trim();
+      if (!nm) return;
+      members.push({ id: row.getAttribute('data-member') || uid('m'), name: nm });
+    });
+    if (!members.length) { toast('함께하는 사람을 한 명 이상 적어 주세요.'); return; }
+    S.group.name = name;
+    S.group.monthlyFee = fee;
+    S.group.members = members;
+    closeSheet();
+    touch();
+    render();
+    toast('모임 설정을 저장했어요.');
+  }
+
+  /* =========================================================
+     백업
+     ========================================================= */
+  function downloadBackup(){
+    var data = JSON.stringify({ app: 'musical-log', version: 1, group: S.group, shows: S.shows, ledger: S.ledger, exportedAt: nowISO() }, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'musical-log-' + todayYmd() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('백업 파일을 내려받았어요.');
+  }
+  function importBackup(file){
+    var fr = new FileReader();
+    fr.onload = function(){
+      try {
+        var j = JSON.parse(String(fr.result));
+        if (!j || (!j.shows && !j.ledger && !j.group)) throw new Error('bad');
+        var ns = normalizeState(j);
+        S.group = ns.group;
+        S.shows = ns.shows;
+        S.ledger = ns.ledger;
+        closeSheet();
+        touch();
+        render();
+        toast('백업에서 ' + ns.shows.length + '개 공연, ' + ns.ledger.length + '건 기록을 불러왔어요.');
+      } catch(e) {
+        toast('백업 파일을 읽을 수 없어요.');
+      }
+    };
+    fr.readAsText(file);
+  }
+
+  /* =========================================================
+     이벤트
+     ========================================================= */
+  document.addEventListener('click', function(ev){
+    var el = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var id = el.getAttribute('data-id');
+
+    switch (act) {
+      case 'tab':
+        view = el.getAttribute('data-tab') || 'shows';
+        if (view === 'ledger') ledgerMonth = monthKey(Date.now());
+        if (view === 'calendar') { calSel = null; }
+        window.scrollTo(0, 0);
+        render();
+        return;
+      case 'filter': viewFilter = el.getAttribute('data-filter'); render(); return;
+      case 'new-show': showFormSheet(null); return;
+      case 'edit-show': showFormSheet(id); return;
+      case 'save-show': saveShow(id || null); return;
+      case 'del-ask': askDeleteShow(id); return;
+      case 'del-show': deleteShow(id); return;
+      case 'open-show': showDetail(id); return;
+      case 'set-status':
+        var s = showById(id);
+        if (s) { s.status = el.getAttribute('data-status'); s.updatedAt = nowISO(); touch(); render(); showDetail(id); }
+        return;
+      case 'form-status':
+        formStatus = el.getAttribute('data-status') || 'wait';
+        Array.prototype.forEach.call(document.querySelectorAll('#f-status button'), function(b){
+          b.classList.toggle('on', b.getAttribute('data-status') === formStatus);
+        });
+        return;
+      case 'link-expense': linkExpense(id); return;
+      case 'unlink-expense': unlinkExpense(id); return;
+
+      case 'toggle-due': toggleDue(el.getAttribute('data-member')); return;
+      case 'open-entry': entryFormSheet(el.getAttribute('data-kind') || 'due', null); return;
+      case 'edit-entry': entryFormSheet(null, id); return;
+      case 'entry-kind': entryDraftKind = el.getAttribute('data-kind'); syncEntryForm(); return;
+      case 'save-entry': saveEntry(id || null); return;
+      case 'del-entry': deleteEntry(id); return;
+      case 'ledger-scope': ledgerScope = el.getAttribute('data-scope'); render(); return;
+      case 'shift-ledger-month':
+        ledgerMonth = shiftMonth(ledgerMonth, Number(el.getAttribute('data-delta')));
+        render(); return;
+      case 'this-month': ledgerMonth = monthKey(Date.now()); render(); return;
+
+      case 'pick-day': calSel = el.getAttribute('data-date'); render(); return;
+      case 'shift-cal':
+        var delta = Number(el.getAttribute('data-delta'));
+        var d = new Date(calYear, calMonth - 1 + delta, 1);
+        calYear = d.getFullYear(); calMonth = d.getMonth() + 1; calSel = null;
+        render(); return;
+      case 'cal-today':
+        var n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth() + 1; calSel = null; render(); return;
+
+      case 'gen-share': createShare(); return;
+      case 'copy-share':
+        copyText(shareUrl(S.shareId)).then(function(ok){ toast(ok ? '공유 링크를 복사했어요.' : '링크를 길게 눌러 복사해 주세요.'); });
+        return;
+      case 'native-share': nativeShare(); return;
+      case 'unshare-ask':
+        openSheet(sheetTitle('공유를 해제할까요?'),
+          '<p class="confirm-lead">친구가 받은 링크는 더 이상 열리지 않고 서버에 저장된 내용도 지워집니다. 이 기기에 있는 회비·공연 기록은 그대로 남아요.</p>'
+          + '<div class="sheet-actions">'
+          + '<button type="button" class="btn danger" data-act="do-unshare">공유 해제</button>'
+          + '<button type="button" class="btn ghost" data-act="close-sheet">취소</button>'
+          + '</div>');
+        return;
+      case 'do-unshare':
+        (function(){
+          var sid = S.shareId;
+          if (!sid) { closeSheet(); return; }
+          if (sharePushTimer) { clearTimeout(sharePushTimer); sharePushTimer = null; }
+          fetch(supaBase() + '/rest/v1/' + SHARE_TABLE + '?id=eq.' + encodeURIComponent(sid), {
+            method: 'DELETE',
+            headers: supaHeaders({ 'Prefer': 'return=minimal' }),
+            cache: 'no-store'
+          }).then(function(res){
+            endShareLocally(res.ok ? '공유를 해제했어요.' : '서버에서 지우지 못해 이 기기에서만 연결을 끊었어요.');
+          }).catch(function(){
+            endShareLocally('서버에서 지우지 못해 이 기기에서만 연결을 끊었어요.');
+          });
+        })();
+        return;
+
+      case 'open-settings': settingsSheet(); return;
+      case 'save-settings': saveSettings(); return;
+      case 'add-member':
+        var wrap = $('#memberRows');
+        if (wrap) {
+          var div = document.createElement('div');
+          div.className = 'mrow';
+          div.setAttribute('data-member', '');
+          div.innerHTML = '<input type="text" class="m-name" placeholder="이름"><button type="button" data-act="del-member" aria-label="삭제">✕</button>';
+          wrap.appendChild(div);
+          var inp = div.querySelector('input');
+          if (inp) inp.focus();
+        }
+        return;
+      case 'del-member':
+        var row = el.closest('.mrow');
+        if (row) row.remove();
+        return;
+
+      case 'backup': downloadBackup(); return;
+      case 'restore-ask':
+        openSheet(sheetTitle('백업을 불러올까요?'),
+          '<p class="confirm-lead">지금 기기에 있는 회비·공연 기록을 백업 파일 내용으로 바꿉니다. 공유 중이라면 친구 화면에도 반영돼요.</p>'
+          + '<div class="sheet-actions">'
+          + '<button type="button" class="btn primary" data-act="pick-restore">백업 파일 고르기</button>'
+          + '<button type="button" class="btn ghost" data-act="close-sheet">취소</button>'
+          + '</div>');
+        return;
+      case 'pick-restore':
+        closeSheet();
+        setTimeout(function(){ var f = $('#restoreFile'); if (f) f.click(); }, 120);
+        return;
+
+      case 'close-sheet': closeSheet(); return;
+    }
+  });
+
+  $('#restoreFile').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (f) importBackup(f);
+    e.target.value = '';
+  });
+
+  /* =========================================================
+     시작
+     ========================================================= */
+  loadLocal();
+  var now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth() + 1;
+  if (S.shareId) shareLastAt = Date.parse(S.shareRev || '') || 0;
+  render();
+
+  var bootCode = shareCodeFromUrl();
+  if (bootCode) {
+    joinShared(bootCode).then(function(){ ensurePolling(); });
+  } else if (S.shareId) {
+    pullShared().then(function(){ ensurePolling(); });
+  }
+  ensurePolling();
+
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) shareTick();
+  });
+  window.addEventListener('focus', function(){ shareTick(); });
+  window.addEventListener('online', function(){ shareTick(); });
+
+  window.MUSICAL_DEBUG = {
+    state: function(){ return S; },
+    share: function(){ return { sid: S.shareId, state: shareState, dirty: shareDirty, last: shareLastAt }; },
+    pull: function(){ return pullShared(); },
+    push: function(){ return pushShared(); },
+    view: function(){ return view; }
+  };
+})();
+</script>
+</body>
+</html>
