@@ -1609,6 +1609,7 @@ main{padding:16px 16px 8px;flex:1}
     var data = readShowForm(id);
     if (!data) return;
     var existing = id ? showById(id) : null;
+    var linked = (existing && existing.expenseId) ? entryById(existing.expenseId) : null;
     if (existing) {
       data.expenseId = existing.expenseId || null;
       data.createdAt = existing.createdAt || nowISO();
@@ -1617,6 +1618,12 @@ main{padding:16px 16px 8px;flex:1}
     } else {
       data.createdAt = nowISO();
       S.shows.push(normalizeShow(data));
+    }
+    // 이미 회비 장부에 지출로 연결된 공연이면, 연결된 지출의 금액·이름도 함께 맞춘다
+    if (linked) {
+      var linkedAmt = Number(data.pricePaid) || Number(data.priceEstimate) || Number(linked.amount) || 0;
+      if (linkedAmt) linked.amount = linkedAmt;
+      linked.label = '티켓 · ' + data.title;
     }
     closeSheet();
     touch();
@@ -1822,9 +1829,23 @@ main{padding:16px 16px 8px;flex:1}
     }
     if (editingEntryId) {
       var cur = entryById(editingEntryId);
+      var prevShowId = cur ? cur.showId : null;
       if (cur) { Object.keys(cur).forEach(function(k){ delete cur[k]; }); Object.keys(data).forEach(function(k){ cur[k] = data[k]; }); }
+      if (prevShowId && prevShowId !== showId) {
+        var prevShow = showById(prevShowId);
+        if (prevShow && prevShow.expenseId === editingEntryId) { prevShow.expenseId = null; prevShow.updatedAt = nowISO(); }
+      }
     } else {
       S.ledger.push(data);
+    }
+    // 지출 기록을 공연에 연결했으면, 공연 쪽 결제 금액·연결 상태도 함께 맞춘다
+    if (data.kind === 'out' && showId) {
+      var linkedShow = showById(showId);
+      if (linkedShow) {
+        if (amt > 0) linkedShow.pricePaid = amt;
+        linkedShow.expenseId = data.id;
+        linkedShow.updatedAt = nowISO();
+      }
     }
     closeSheet();
     touch();
